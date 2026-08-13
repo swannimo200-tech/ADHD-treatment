@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق بطل العقل المنظم - ADHD Care & Executive Hero</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'Segoe UI', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts & Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: radial-gradient(circle at top right, #0f172a, #090d16);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -10px rgba(20, 184, 166, 0.25);
+            border-color: rgba(20, 184, 166, 0.4);
+        }
+
+        /* Breathing Circle Animations */
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(20, 184, 166, 0.2); }
+            50% { transform: scale(1.4); box-shadow: 0 0 50px rgba(20, 184, 166, 0.6); }
+        }
+        .breathing-animation {
+            animation: breathe 8s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0d9488;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* إخفاء أسهم الإدخال الرقمي الافتراضية للمتصفح لصنع أسهمنا الخاصة */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-6 text-slate-100 flex flex-col min-h-screen">
+
+    <!-- Top Header & Role Switcher -->
+    <header class="max-w-7xl mx-auto w-full mb-6">
+        <div class="glass-panel rounded-3xl p-4 md:p-6 flex flex-col md:flex-row justify-between items-center gap-4 shadow-2xl">
+            <!-- App Brand Logo (Custom Image added) -->
+            <div class="flex items-center gap-3">
+                <img src="https://i.postimg.cc/529Yhrsk/Transparent-BG.png" alt="Smart Kids Logo" class="w-12 h-12 rounded-2xl object-contain p-1 border-2 border-amber-500/50 shadow-lg shadow-amber-500/30 bg-slate-900" onerror="this.outerHTML='<div class=\\'w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-400 flex items-center justify-center text-2xl shadow-lg shadow-teal-500/30\\'>🦸‍♂️</div>'">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-cyan-200 to-amber-300">
+                        بطل العقل المنظم
+                    </h1>
+                    <p class="text-xs text-slate-400 font-bold">منصة دعم اضطراب فرط الحركة وتشتت الانتباه (ADHD)</p>
+                </div>
+            </div>
+
+            <!-- Role Selector & Hero Score -->
+            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-center md:justify-end">
+                <!-- Stars Rewards Badge -->
+                <div class="bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-2xl flex items-center gap-2">
+                    <span class="text-xl">⭐</span>
+                    <span id="hero-stars-count" class="font-black text-amber-300 text-lg">0</span>
+                    <span class="text-xs text-amber-200/70 font-bold">نجمة بطل</span>
+                    <button onclick="resetStars()" title="تصفير عداد النجوم" class="mr-1 text-slate-400 hover:text-amber-400 transition-colors p-1 rounded-lg hover:bg-amber-500/10 text-xs flex items-center justify-center">
+                        🔄
+                    </button>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button onclick="toggleAudio()" id="sound-toggle-btn" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-teal-400 rounded-2xl border border-slate-700 transition-all">
+                    <i data-lucide="volume-2" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Role Switcher Dropdown/Buttons -->
+                <div class="bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 flex flex-wrap justify-center gap-1">
+                    <button onclick="setActiveRole('child')" id="role-btn-child" class="role-tab px-3 py-2 rounded-xl text-xs font-black transition-all bg-teal-500 text-slate-950 shadow-lg">
+                        🦸‍♂️ البطل الصغير
+                    </button>
+                    <button onclick="setActiveRole('safety')" id="role-btn-safety" class="role-tab px-3 py-2 rounded-xl text-xs font-black transition-all text-slate-400 hover:text-white">
+                        🛡️ كروت الأمان والتهدئة
+                    </button>
+                    <button onclick="setActiveRole('parent')" id="role-btn-parent" class="role-tab px-3 py-2 rounded-xl text-xs font-black transition-all text-slate-400 hover:text-white">
+                        👨‍👩‍👧 ولي الأمر / المعلم
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto w-full flex-grow">
+
+        <!-- ========================================== -->
+        <!-- 🦸‍♂️ CHILD HERO SECTION (ألعاب وتحديات التركيز) -->
+        <!-- ========================================== -->
+        <section id="section-child" class="space-y-6">
+
+            <!-- Hero Greeting Banner -->
+            <div class="glass-panel rounded-3xl p-6 bg-gradient-to-r from-teal-900/40 via-cyan-900/20 to-slate-900/80 border border-teal-500/30 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="bg-teal-500/20 text-teal-300 text-xs font-extrabold px-3 py-1 rounded-full border border-teal-500/30 mb-2 inline-block">
+                            مركز التدريب الذهني الخارق ⚡
+                        </span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white mb-2">أهلاً بك يا بطل التركيز! 🚀</h2>
+                        <p class="text-sm text-slate-300 max-w-xl leading-relaxed">
+                            اختر التحدي الذي تود إنجازه اليوم لتنشيط ذاكرتك، زيادة تركيزك، وجمع نجوم الأبطال!
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-950/60 p-3 rounded-2xl border border-slate-800">
+                        <span class="text-3xl">🏅</span>
+                        <div>
+                            <div class="text-xs text-slate-400 font-bold">المستوى الحالي</div>
+                            <div class="text-sm font-black text-cyan-300">مستكشف الفضاء الذهني</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Games Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <!-- Game 1: Space Pomodoro Focus Timer -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-teal-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl">🚀</span>
+                            <span class="bg-teal-500/20 text-teal-300 text-xs font-bold px-3 py-1 rounded-full border border-teal-500/30">مؤقت بومودورو الفضائي</span>
+                        </div>
+                        <h3 class="text-lg font-black text-white mb-2">رحلة التركيز الخاطفة</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            ركز لمطاردة النجوم الخمسة! حدد وقتاً قصيراً للمذاكرة أو ترتيب الغرفة.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Timer Box -->
+                    <div class="bg-slate-900/90 rounded-2xl p-4 text-center border border-slate-800 mb-4">
+                        <div id="pomodoro-timer-display" class="text-4xl font-black text-teal-300 tracking-wider mb-2 font-mono">
+                            25:00
+                        </div>
+                        <div id="pomodoro-status" class="text-xs font-bold text-slate-400 mb-3">
+                            جاهز للانطلاق؟
+                        </div>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="togglePomodoroTimer()" id="pomodoro-btn-start" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition-all shadow-lg flex items-center gap-1">
+                                <span>ابدأ الجلسة ⏱️</span>
+                            </button>
+                            <button onclick="resetPomodoroTimer()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-2 rounded-xl text-xs transition-all">
+                                إعادة 🔄
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-slate-400 text-center">
+                        مكافأة الجلسة: <span class="text-amber-300 font-bold">+2 نجوم ⭐</span>
+                    </div>
+                </div>
+
+                <!-- Game 2: Stroop Ink Mismatch Challenge -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-cyan-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl">🎨</span>
+                            <span class="bg-cyan-500/20 text-cyan-300 text-xs font-bold px-3 py-1 rounded-full border border-cyan-500/30">تحدي تثبيط التشتت</span>
+                        </div>
+                        <h3 class="text-lg font-black text-white mb-2">تحدي ألوان الحبر السري</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            اختر لون **الحبر** المكتوبة به الكلمة، ولا تخدعك قراءة الكلمة نفسها!
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/90 rounded-2xl p-4 text-center border border-slate-800 mb-3">
+                        <div id="stroop-word-box" class="py-2">
+                            <span id="stroop-word" class="text-3xl font-black transition-all">أحمر</span>
+                        </div>
+                    </div>
+
+                    <!-- Stroop Options -->
+                    <div id="stroop-options" class="grid grid-cols-2 gap-2 mb-3">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <div id="stroop-feedback" class="text-center text-xs font-bold h-4 text-cyan-300 mb-2">
+                        اختر اللون الصحيح بسرعة!
+                    </div>
+
+                    <button onclick="generateStroopChallenge()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs transition-all">
+                        كلمة جديدة 🔄
+                    </button>
+                </div>
+
+                <!-- Game 3: Visual Memory Palace Matching -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-purple-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl">🧠</span>
+                            <span class="bg-purple-500/20 text-purple-300 text-xs font-bold px-3 py-1 rounded-full border border-purple-500/30">تحدي مطابقة الذاكرة</span>
+                        </div>
+                        <h3 class="text-lg font-black text-white mb-2">قصر الذاكرة البصرية 🏰</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                            اقلب البطاقات واكتشف الأزواج المتشابهة لتنشيط الذاكرة القصيرة.
+                        </p>
+                    </div>
+
+                    <div id="memory-game-status" class="text-center text-xs text-purple-300 font-bold mb-2 h-5">
+                        ابحث عن الصور المتطابقة 🔍
+                    </div>
+
+                    <!-- Interactive Card Grid -->
+                    <div id="memory-grid" class="grid grid-cols-4 gap-2 mb-3">
+                        <!-- Injected dynamically via JS -->
+                    </div>
+
+                    <button onclick="initMemoryGame()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-black py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg">
+                        <span>إعادة خلط البطاقات 🔄</span>
+                    </button>
+                </div>
+
+                <!-- Game 4: Reverse Spelling Working Memory Challenge -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-emerald-500/30 flex flex-col justify-between md:col-span-2 lg:col-span-1">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl">🔠</span>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-500/30">الذاكرة العاملة الخارقة</span>
+                        </div>
+                        <h3 class="text-lg font-black text-white mb-2">تحدي التهجئة العكسية 🔄</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                            اسمع أو اقرأ الكلمة، ثم اعكس ترتيب حروفها في عقلك من الأخير للأول!
+                        </p>
+                    </div>
+
+                    <!-- Target Word Display & Speech Controls -->
+                    <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800 mb-3 text-center relative">
+                        <div class="flex justify-between items-center mb-2">
+                            <button onclick="speakCurrentWord()" title="استمع للكلمة" class="bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-emerald-500/30">
+                                <span>🔊 نطق الكلمة</span>
+                            </button>
+                            <button onclick="toggleHideWord()" id="reverse-hide-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2.5 py-1.5 rounded-xl border border-slate-700 transition-all">
+                                🙈 إخفاء للذاكرة
+                            </button>
+                        </div>
+
+                        <div id="reverse-word-display" class="text-2xl font-black text-amber-400 py-1 tracking-widest transition-all">
+                            شمس
+                        </div>
+                        <div id="reverse-word-hint" class="text-[11px] text-slate-400 mt-1">
+                            تشرق في النهار ☀️
+                        </div>
+                    </div>
+
+                    <!-- Tapped Letter Answer Slots -->
+                    <div class="mb-3">
+                        <div class="text-[11px] text-slate-400 mb-1 text-center">ترتيبك المعكوس (اضغط الحروف بالعكس):</div>
+                        <div id="reverse-answer-slots" class="min-h-[44px] bg-slate-950/80 rounded-xl p-2 flex items-center justify-center gap-2 border border-slate-800">
+                            <!-- Selected letters injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Letter Choice Tiles -->
+                    <div id="reverse-letter-tiles" class="flex flex-wrap justify-center gap-2 mb-3">
+                        <!-- Shuffled letter buttons injected here -->
+                    </div>
+
+                    <div id="reverse-game-status" class="text-center text-xs font-bold mb-3 h-5 text-emerald-400">
+                        ابدأ باختيار الحرف الأخير!
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="resetReverseWord()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs transition-all">
+                            إعادة الترتيب 🔄
+                        </button>
+                        <button onclick="nextReverseWord()" class="w-1/2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black py-2 rounded-xl text-xs transition-all shadow-lg">
+                            كلمة تالية ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tool 5: Guided Interactive Breathing Sphere -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-amber-500/30 flex flex-col justify-between md:col-span-2">
+                    <div class="flex flex-col md:flex-row items-center gap-6">
+                        <div class="flex-grow">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-2xl">🫁</span>
+                                <h3 class="text-lg font-black text-white">واحة الهدوء والاسترخاء (التنفس التكيفي)</h3>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                                هل تشعر بالاندفاع أو التشتت؟ خذ استراحة لمدة دقيقة للتنفس العميق مع الدائرة المضيئة لتهدئة الجهاز العصبي.
+                            </p>
+                            <div id="breathing-instruction" class="text-sm font-black text-amber-300 mb-2">
+                                خذ شهيقاً عميقاً مع توسع الدائرة...
+                            </div>
+                        </div>
+
+                        <!-- Visual Breathing Orb -->
+                        <div class="flex-shrink-0 flex justify-center items-center p-4">
+                            <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-teal-500 via-cyan-400 to-amber-300 flex items-center justify-center breathing-animation shadow-2xl">
+                                <span class="text-3xl">✨</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- 🛡️ SAFETY & CALMING CARDS SECTION (إدارة الاندفاعية والغضب) -->
+        <!-- ========================================== -->
+        <section id="section-safety" class="space-y-6 hidden">
+
+            <!-- Safety Cards Banner -->
+            <div class="glass-panel rounded-3xl p-6 border border-amber-500/40 bg-gradient-to-r from-amber-950/40 via-slate-900 to-teal-950/40 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="bg-amber-500/20 text-amber-300 text-xs font-black px-3 py-1 rounded-full border border-amber-500/30 mb-2 inline-block">
+                            مركز التهدئة وتفريغ الطاقة الزائدة 🛡️
+                        </span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white mb-2">كروت الأمان والتهدئة للطفل والأم</h2>
+                        <p class="text-xs md:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                            أدوات تفاعلية وفورية لمساعدة الطفل والأم على تنظيم الجهاز العصبي عند الاندفاع أو الغضب عبر الجمباز الحركي الموجه، العناق الضغطي، التفرغ بالرسم، والتأريض الحسي.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-950/80 p-3 rounded-2xl border border-amber-500/30">
+                        <span class="text-3xl">🧘‍♀️</span>
+                        <div>
+                            <div class="text-xs text-slate-400 font-bold">الحالة الذهنية</div>
+                            <div class="text-sm font-black text-amber-300">منطقة الأمان والهدوء</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid of Safety Tools -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Safety Tool NEW: Age-Tailored Kinetic Gymnastics -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-amber-500/40 lg:col-span-2 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-3xl">🤸‍♂️</span>
+                                <div>
+                                    <h3 class="text-lg font-black text-white">تحدي الجمباز والنشاط الحركي للتفريغ</h3>
+                                    <p class="text-xs text-slate-400">تفريغ الطاقة الحركية والاندفاعية بأنساق رياضية تناسب سن الطفل لامتصاص طاقة الغضب</p>
+                                </div>
+                            </div>
+                            <span class="bg-amber-500/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full border border-amber-500/30">تفريغ عضلي ثقيل</span>
+                        </div>
+
+                        <!-- Age Stage Selector Tabs -->
+                        <div class="flex flex-wrap gap-2 mb-4 bg-slate-950/80 p-2 rounded-2xl border border-slate-800">
+                            <span class="text-xs text-slate-400 font-bold self-center ml-2">اختر العمر:</span>
+                            <button onclick="selectAgeKinetic('junior')" id="age-tab-junior" class="px-3 py-1.5 rounded-xl text-xs font-black transition-all bg-amber-500 text-slate-950 shadow-md">
+                                👦 4 - 6 سنوات (2 دقيقة)
+                            </button>
+                            <button onclick="selectAgeKinetic('middle')" id="age-tab-middle" class="px-3 py-1.5 rounded-xl text-xs font-black transition-all text-slate-400 hover:text-white">
+                                🧒 7 - 10 سنوات (4 دقائق)
+                            </button>
+                            <button onclick="selectAgeKinetic('senior')" id="age-tab-senior" class="px-3 py-1.5 rounded-xl text-xs font-black transition-all text-slate-400 hover:text-white">
+                                🧑 11 - 14 سنة (6 دقائق)
+                            </button>
+                        </div>
+
+                        <!-- Exercises Cards Grid -->
+                        <div id="kinetic-exercise-list" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                            <!-- Injected dynamically based on age -->
+                        </div>
+                    </div>
+
+                    <!-- Kinetic Exercise Timer & Controls -->
+                    <div class="bg-slate-950/90 rounded-2xl p-4 border border-slate-800 flex flex-col md:flex-row justify-between items-center gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">⏱️</span>
+                            <div>
+                                <div class="text-xs text-slate-400 font-bold">مؤقت الجلسة الحركية</div>
+                                <div id="kinetic-timer-display" class="text-xl font-black text-amber-300 font-mono">02:00</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="startKineticTimer()" id="kinetic-btn-start" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition-all shadow-lg">
+                                ابدأ التمرين الحركي 🚀
+                            </button>
+                            <button onclick="resetKineticTimer()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-2 rounded-xl text-xs transition-all">
+                                إعادة 🔄
+                            </button>
+                        </div>
+
+                        <div id="kinetic-status" class="text-xs font-bold text-amber-200 text-center md:text-left">
+                            مكافأة الإتمام: <span class="text-amber-300 font-black">+3 نجوم ⭐</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safety Tool NEW: Deep Hug & Proprioceptive Pressure Card -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-rose-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-3xl">🤗</span>
+                            <span class="bg-rose-500/20 text-rose-300 text-xs font-bold px-3 py-1 rounded-full border border-rose-500/30">تنظيم الجهاز العصبي</span>
+                        </div>
+                        <h3 class="text-lg font-black text-white mb-2">كارت العناق الضغطي والضغط العميق 🫂</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            يوفر الضغط العميق (Deep Pressure) إشارات فورية للدماغ لإفراز السيروتونين والتهدئة من النوبات.
+                        </p>
+
+                        <div class="space-y-2.5 mb-3">
+                            <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 flex items-center gap-3">
+                                <span class="text-2xl">🦋</span>
+                                <div>
+                                    <div class="text-xs font-black text-rose-300">عناق الفراشة الذاتي (Butterfly Hug)</div>
+                                    <div class="text-[11px] text-slate-300">اقرن يديك على صدرك واضرب برفق بالتناوب على كتفيك لمدة 30 ثانية.</div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 flex items-center gap-3">
+                                <span class="text-2xl">🛋️</span>
+                                <div>
+                                    <div class="text-xs font-black text-rose-300">عناق الوسادة الثقيلة</div>
+                                    <div class="text-[11px] text-slate-300">اعصر وسادة كبيرة بين يديك وجذعك بأقصى قوتك لمدة 15 ثانية ثم استرخِ.</div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 flex items-center gap-3">
+                                <span class="text-2xl">👩‍👦</span>
+                                <div>
+                                    <div class="text-xs font-black text-rose-300">عناق الأم الضغطي الدافئ</div>
+                                    <div class="text-[11px] text-slate-300">عناق دافئ مع ضغط خفيف ومستمر على الكتفين لمدة 20 ثانية دون اهتزاز.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="addStars(2); playSound('star');" class="w-full bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 border border-rose-500/40 font-black py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                        <span>إكمال جلسة العناق والتهدئة ✨ (+2 نجوم)</span>
+                    </button>
+                </div>
+
+                <!-- Safety Tool 1: Art & Expressive Drawing Venting Canvas -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-rose-500/30 lg:col-span-2 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-3xl">🎨</span>
+                                <div>
+                                    <h3 class="text-lg font-black text-white">لوحة تفريغ الغضب والطاقة بالرسم والتلوين</h3>
+                                    <p class="text-xs text-slate-400">ارسم خطوطاً عشوائية، شخبطات حرّة، أو لوّن للتعبير عن المشاعر وتخفيف الضغط</p>
+                                </div>
+                            </div>
+                            <span class="bg-rose-500/20 text-rose-300 text-xs font-bold px-3 py-1 rounded-full border border-rose-500/30">تفريغ حركي</span>
+                        </div>
+
+                        <!-- Canvas Controls -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 p-2.5 rounded-2xl border border-slate-800 mb-3">
+                            <!-- Color Swatches -->
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] text-slate-400 font-bold ml-1">الألوان:</span>
+                                <button onclick="setDrawColor('#f43f5e')" class="w-7 h-7 rounded-full bg-rose-500 border-2 border-white/50 transition-all hover:scale-110 active:scale-95" title="وردي نيون"></button>
+                                <button onclick="setDrawColor('#14b8a6')" class="w-7 h-7 rounded-full bg-teal-500 border-2 border-transparent transition-all hover:scale-110 active:scale-95" title="تركواز"></button>
+                                <button onclick="setDrawColor('#f59e0b')" class="w-7 h-7 rounded-full bg-amber-500 border-2 border-transparent transition-all hover:scale-110 active:scale-95" title="ذهبي"></button>
+                                <button onclick="setDrawColor('#a855f7')" class="w-7 h-7 rounded-full bg-purple-500 border-2 border-transparent transition-all hover:scale-110 active:scale-95" title="بنفسجي"></button>
+                                <button onclick="setDrawColor('#3b82f6')" class="w-7 h-7 rounded-full bg-blue-500 border-2 border-transparent transition-all hover:scale-110 active:scale-95" title="أزرق هادئ"></button>
+                                <button onclick="setDrawColor('#0f172a')" class="w-7 h-7 rounded-full bg-slate-900 border-2 border-slate-600 transition-all hover:scale-110 active:scale-95 text-[10px] flex items-center justify-center text-slate-400" title="ممحاة">🧹</button>
+                            </div>
+
+                            <!-- Brush Size -->
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] text-slate-400 font-bold">الحجم:</span>
+                                <input type="range" id="brush-size" min="2" max="30" value="8" class="w-20 accent-teal-400 cursor-pointer">
+                            </div>
+
+                            <!-- Clear Button -->
+                            <button onclick="clearVentingCanvas()" class="bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 font-bold px-3 py-1.5 rounded-xl text-xs transition-all border border-rose-500/30 flex items-center gap-1">
+                                <span>مسح اللوحة 🗑️</span>
+                            </button>
+                        </div>
+
+                        <!-- Interactive Canvas -->
+                        <div class="relative w-full h-64 bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
+                            <canvas id="venting-canvas" class="w-full h-full cursor-crosshair touch-none"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-800/80">
+                        <span>💡 تلميح: شجع طفلك على رسم دائرة سوداء كبيرة للغضب ثم تلوينها بألوان زاهية لتغطيتها.</span>
+                        <span class="text-amber-300 font-bold">+2 نجوم ⭐ عند التفرغ</span>
+                    </div>
+                </div>
+
+                <!-- Safety Tool 2: Calming Soundscapes -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-cyan-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-3xl">🎵</span>
+                            <span class="bg-cyan-500/20 text-cyan-300 text-xs font-bold px-3 py-1 rounded-full border border-cyan-500/30">صوتيات مهدئة</span>
+                        </div>
+                        <h3 class="text-lg font-black text-white mb-1">مولد ذبذبات وموسيقى الاسترخاء</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            استمع إلى أصوات هادئة تولد ترددات تعيد التوازن للجهاز العصبي أثناء نوبات الغضب أو الانفعال.
+                        </p>
+
+                        <!-- Soundscape Selector Buttons -->
+                        <div class="space-y-2 mb-4">
+                            <button onclick="toggleSoundscape('waves')" id="sound-btn-waves" class="w-full p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-right text-xs font-bold transition-all flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🌊</span>
+                                    <div>
+                                        <div class="text-white font-bold">أمواج البحر والمد الهادئ</div>
+                                        <div class="text-[10px] text-slate-400">تهدئة النبض وتخفيف التوتر الحاد</div>
+                                    </div>
+                                </div>
+                                <span class="text-cyan-400 sound-indicator font-mono">▶ تشغيل</span>
+                            </button>
+
+                            <button onclick="toggleSoundscape('chime')" id="sound-btn-chime" class="w-full p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-right text-xs font-bold transition-all flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🔔</span>
+                                    <div>
+                                        <div class="text-white font-bold">نغمات ألفا للتأمل والصفاء</div>
+                                        <div class="text-[10px] text-slate-400">تحفيز هرمونات الهدوء والتركيز</div>
+                                    </div>
+                                </div>
+                                <span class="text-cyan-400 sound-indicator font-mono">▶ تشغيل</span>
+                            </button>
+
+                            <button onclick="toggleSoundscape('rain')" id="sound-btn-rain" class="w-full p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-right text-xs font-bold transition-all flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🌧️</span>
+                                    <div>
+                                        <div class="text-white font-bold">همس المطر الخفيف</div>
+                                        <div class="text-[10px] text-slate-400">عزل التشتت والضوضاء الخارجي</div>
+                                    </div>
+                                </div>
+                                <span class="text-cyan-400 sound-indicator font-mono">▶ تشغيل</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Sound Wave Graphic -->
+                    <div class="bg-slate-950/90 rounded-2xl p-3 border border-slate-800 text-center">
+                        <div class="flex justify-center items-end gap-1 h-8" id="sound-visualizer-bars">
+                            <div class="w-1.5 bg-cyan-400/30 rounded-full h-3 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-cyan-400/50 rounded-full h-6 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-cyan-400/80 rounded-full h-4 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-cyan-400 rounded-full h-7 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-cyan-400/80 rounded-full h-5 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-cyan-400/50 rounded-full h-3 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safety Tool NEW: 5-4-3-2-1 Sensory Grounding Card -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-purple-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-3xl">👁️</span>
+                            <span class="bg-purple-500/20 text-purple-300 text-xs font-bold px-3 py-1 rounded-full border border-purple-500/30">تعديل المسار الذهني</span>
+                        </div>
+                        <h3 class="text-lg font-black text-white mb-2">كارت التأريض الحسي (5-4-3-2-1) 🧘‍♂️</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                            تحدٍ حسي متدرج يسحب التركيز من دوامة الغضب والفرط إلى الواقع المحيط بسرعة.
+                        </p>
+
+                        <div class="space-y-1.5 text-xs text-slate-200 mb-3">
+                            <div class="flex items-center gap-2 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                                <span class="bg-purple-500/30 text-purple-300 font-black w-6 h-6 rounded-lg flex items-center justify-center text-xs">5</span>
+                                <span>حدد <strong>5 أشياء تراها</strong> حولك الآن.</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                                <span class="bg-purple-500/30 text-purple-300 font-black w-6 h-6 rounded-lg flex items-center justify-center text-xs">4</span>
+                                <span>حدد <strong>4 أشياء يمكنك لمسها</strong>.</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                                <span class="bg-purple-500/30 text-purple-300 font-black w-6 h-6 rounded-lg flex items-center justify-center text-xs">3</span>
+                                <span>اسمع <strong>3 أصوات مختلفة</strong>.</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                                <span class="bg-purple-500/30 text-purple-300 font-black w-6 h-6 rounded-lg flex items-center justify-center text-xs">2</span>
+                                <span>لاحظ <strong>رائحتين زكيتين</strong>.</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                                <span class="bg-purple-500/30 text-purple-300 font-black w-6 h-6 rounded-lg flex items-center justify-center text-xs">1</span>
+                                <span>تذوق أو تذكر <strong>طعماً تحبه</strong>.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="addStars(2); playSound('star');" class="w-full bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/40 font-black py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                        <span>أنهيت تمرين التأريض (+2 نجوم ⭐)</span>
+                    </button>
+                </div>
+
+                <!-- Safety Tool 3: Stop-Breathe-Choose Impulse Control Strategy Card -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-6 border border-emerald-500/30 lg:col-span-2">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">🛑</span>
+                            <div>
+                                <h3 class="text-lg font-black text-white">بطاقة أمان الأم والطفل: استراتيجية "قف - تنفس - اختر"</h3>
+                                <p class="text-xs text-slate-300">3 خطوات سريعة ومجربة عند شعور الأم أو الطفل بفقدان السيطرة أو ارتفاع الغضب</p>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-500/30">دليل السيطرة الفورية</span>
+                    </div>
+
+                    <!-- 3 Step Cards Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Step 1 -->
+                        <div class="bg-slate-900/90 p-4 rounded-2xl border border-rose-500/30 relative overflow-hidden">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="w-7 h-7 rounded-xl bg-rose-500/20 text-rose-300 font-black text-xs flex items-center justify-center border border-rose-500/40">1</span>
+                                <h4 class="text-sm font-black text-rose-300">🛑 قـف! (Stop)</h4>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-2">
+                                توقف عن الكلام أو اتخاذ أي قرار فوراً لمدة 10 ثوانٍ. تراجع خطوة للخلف مكانياً.
+                            </p>
+                            <span class="text-[10px] bg-rose-500/10 text-rose-300 px-2 py-0.5 rounded-md border border-rose-500/20 font-bold">للأم والطفل</span>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="bg-slate-900/90 p-4 rounded-2xl border border-amber-500/30 relative overflow-hidden">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-300 font-black text-xs flex items-center justify-center border border-amber-500/40">2</span>
+                                <h4 class="text-sm font-black text-amber-300">🫁 تنفـس عميقاً</h4>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-2">
+                                خذ شهيقاً من الأنف لـ 4 ثوانٍ، واحبسه 2 ثانية، ثم زفيراً ببطء من الفم لـ 6 ثوانٍ.
+                            </p>
+                            <span class="text-[10px] bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded-md border border-amber-500/20 font-bold">3 مرات متتالية</span>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="bg-slate-900/90 p-4 rounded-2xl border border-emerald-500/30 relative overflow-hidden">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-300 font-black text-xs flex items-center justify-center border border-emerald-500/40">3</span>
+                                <h4 class="text-sm font-black text-emerald-300">💡 اخـتـر التفرغ</h4>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-2">
+                                افتح لوحة الرسم وشخبط بقوة، أو شغل صوت الموجات، أو اعصر كرة التوتر بدون تجريح.
+                            </p>
+                            <span class="text-[10px] bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-500/20 font-bold">بديل آمن وسليم</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- 👨‍👩‍👧 PARENT & SPECIALIST DASHBOARD SECTION -->
+        <!-- ========================================== -->
+        <section id="section-parent" class="space-y-6 hidden">
+
+            <!-- Parent Overview Banner with Age Input -->
+            <div class="glass-panel rounded-3xl p-6 border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-cyan-950/30 to-slate-900">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="bg-cyan-500/20 text-cyan-300 text-xs font-bold px-3 py-1 rounded-full border border-cyan-500/30 mb-2 inline-block">
+                            لوحة متابعة الوظائف التنفيذية
+                        </span>
+                        <h2 class="text-2xl font-black text-white mb-1">تقرير أداء المهارات والتوجيه الذكي 📊</h2>
+                        <p class="text-xs text-slate-300">
+                            هذه اللوحة مخصصة **فقط لولي الأمر والأخصائي** لضبط نسب الأداء وتعديلها يدوياً وتوليد الحيل.
+                        </p>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row items-center gap-3">
+                        <!-- Age Input Tracker -->
+                        <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-2 rounded-2xl border border-cyan-500/40 shadow-inner">
+                            <span class="text-lg">🎂</span>
+                            <label class="text-xs text-cyan-300 font-bold">عمر البطل:</label>
+                            <input type="number" id="child-age-input" value="7" min="4" max="18" class="w-12 bg-transparent text-center font-black text-white text-sm outline-none border-b border-cyan-500/50 focus:border-cyan-300 transition-colors">
+                            <span class="text-[10px] text-slate-400 font-bold">سنوات</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleSpecialistEditMode()" id="edit-scores-btn" class="bg-purple-600 hover:bg-purple-500 text-white font-black px-4 py-2.5 rounded-2xl text-xs transition-all shadow-lg flex items-center gap-2 border border-purple-400/40">
+                                <span>🔒 تفعيل وضع التقييم والتعديل</span>
+                            </button>
+                            <button onclick="addNewLogEntry()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs transition-all shadow-lg flex items-center gap-2">
+                                <span>تسجيل ملاحظة جديدة 📝</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cognitive Skills Progress Grid (Specialist Adjustable with UP/DOWN arrows) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- 1. Working Memory Card -->
+                <div class="glass-panel rounded-2xl p-4 border border-emerald-500/30 relative overflow-hidden transition-all hover:border-emerald-500/60">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs text-slate-300 font-bold">الذاكرة العاملة 🧠</span>
+                        <span id="display-wm-score" class="text-xl font-black text-emerald-400">78%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mb-2">
+                        <div id="bar-wm-score" class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width: 78%"></div>
+                    </div>
+                    <p id="note-wm-display" class="text-[11px] text-slate-400 font-medium leading-tight">تحسن ممتاز مع تمارين التهجئة العكسية</p>
+
+                    <!-- Specialist Edit Inputs with Custom Arrows -->
+                    <div class="specialist-controls hidden mt-3 pt-3 border-t border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] bg-slate-900/60 p-1.5 rounded-xl border border-slate-700/50">
+                            <label class="text-slate-300 font-bold px-1">تقييم ولي الأمر:</label>
+                            <div class="flex items-center gap-1 bg-slate-900 rounded-lg border border-emerald-500/50 p-0.5 shadow-inner">
+                                <button onclick="changeScoreCounter('wm', -5)" class="w-6 h-6 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md transition-colors text-xs">▼</button>
+                                <input type="number" id="input-wm-score" min="0" max="100" value="78" class="w-9 bg-transparent text-center font-black text-emerald-300 text-xs outline-none pointer-events-none" readonly>
+                                <button onclick="changeScoreCounter('wm', 5)" class="w-6 h-6 flex items-center justify-center bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 rounded-md transition-colors text-xs">▲</button>
+                            </div>
+                        </div>
+                        <input type="text" id="input-wm-note" value="تحسن ممتاز مع تمارين التهجئة العكسية" oninput="updateSkillNote('wm', this.value)" placeholder="ملاحظة ولي الأمر..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-[11px] text-slate-200 focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- 2. Inhibition Control Card -->
+                <div class="glass-panel rounded-2xl p-4 border border-cyan-500/30 relative overflow-hidden transition-all hover:border-cyan-500/60">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs text-slate-300 font-bold">تثبيط الاندفاعية 🛡️</span>
+                        <span id="display-in-score" class="text-xl font-black text-cyan-400">65%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mb-2">
+                        <div id="bar-in-score" class="bg-cyan-400 h-full rounded-full transition-all duration-500" style="width: 65%"></div>
+                    </div>
+                    <p id="note-in-display" class="text-[11px] text-slate-400 font-medium leading-tight">تقدم ملحوظ في لعبة ألوان الحبر السري</p>
+
+                    <!-- Specialist Edit Inputs with Custom Arrows -->
+                    <div class="specialist-controls hidden mt-3 pt-3 border-t border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] bg-slate-900/60 p-1.5 rounded-xl border border-slate-700/50">
+                            <label class="text-slate-300 font-bold px-1">تقييم ولي الأمر:</label>
+                            <div class="flex items-center gap-1 bg-slate-900 rounded-lg border border-cyan-500/50 p-0.5 shadow-inner">
+                                <button onclick="changeScoreCounter('in', -5)" class="w-6 h-6 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md transition-colors text-xs">▼</button>
+                                <input type="number" id="input-in-score" min="0" max="100" value="65" class="w-9 bg-transparent text-center font-black text-cyan-300 text-xs outline-none pointer-events-none" readonly>
+                                <button onclick="changeScoreCounter('in', 5)" class="w-6 h-6 flex items-center justify-center bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 rounded-md transition-colors text-xs">▲</button>
+                            </div>
+                        </div>
+                        <input type="text" id="input-in-note" value="تقدم ملحوظ في لعبة ألوان الحبر السري" oninput="updateSkillNote('in', this.value)" placeholder="ملاحظة ولي الأمر..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-[11px] text-slate-200 focus:border-cyan-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- 3. Time Management Card -->
+                <div class="glass-panel rounded-2xl p-4 border border-amber-500/30 relative overflow-hidden transition-all hover:border-amber-500/60">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs text-slate-300 font-bold">إدارة الوقت ⏰</span>
+                        <span id="display-tm-score" class="text-xl font-black text-amber-400">82%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mb-2">
+                        <div id="bar-tm-score" class="bg-amber-400 h-full rounded-full transition-all duration-500" style="width: 82%"></div>
+                    </div>
+                    <p id="note-tm-display" class="text-[11px] text-slate-400 font-medium leading-tight">إنجاز 3 جلسات بومودورو بانتظام اليوم</p>
+
+                    <!-- Specialist Edit Inputs with Custom Arrows -->
+                    <div class="specialist-controls hidden mt-3 pt-3 border-t border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] bg-slate-900/60 p-1.5 rounded-xl border border-slate-700/50">
+                            <label class="text-slate-300 font-bold px-1">تقييم ولي الأمر:</label>
+                            <div class="flex items-center gap-1 bg-slate-900 rounded-lg border border-amber-500/50 p-0.5 shadow-inner">
+                                <button onclick="changeScoreCounter('tm', -5)" class="w-6 h-6 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md transition-colors text-xs">▼</button>
+                                <input type="number" id="input-tm-score" min="0" max="100" value="82" class="w-9 bg-transparent text-center font-black text-amber-300 text-xs outline-none pointer-events-none" readonly>
+                                <button onclick="changeScoreCounter('tm', 5)" class="w-6 h-6 flex items-center justify-center bg-amber-600/30 hover:bg-amber-600/50 text-amber-300 rounded-md transition-colors text-xs">▲</button>
+                            </div>
+                        </div>
+                        <input type="text" id="input-tm-note" value="إنجاز 3 جلسات بومودورو بانتظام اليوم" oninput="updateSkillNote('tm', this.value)" placeholder="ملاحظة ولي الأمر..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-[11px] text-slate-200 focus:border-amber-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- 4. Emotional Control Card -->
+                <div class="glass-panel rounded-2xl p-4 border border-purple-500/30 relative overflow-hidden transition-all hover:border-purple-500/60">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs text-slate-300 font-bold">التنظيم الانفعالي 🧘‍♂️</span>
+                        <span id="display-ec-score" class="text-xl font-black text-purple-400">90%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mb-2">
+                        <div id="bar-ec-score" class="bg-purple-400 h-full rounded-full transition-all duration-500" style="width: 90%"></div>
+                    </div>
+                    <p id="note-ec-display" class="text-[11px] text-slate-400 font-medium leading-tight">استخدام فعال لاستراحة التنفس التكيفية</p>
+
+                    <!-- Specialist Edit Inputs with Custom Arrows -->
+                    <div class="specialist-controls hidden mt-3 pt-3 border-t border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] bg-slate-900/60 p-1.5 rounded-xl border border-slate-700/50">
+                            <label class="text-slate-300 font-bold px-1">تقييم ولي الأمر:</label>
+                            <div class="flex items-center gap-1 bg-slate-900 rounded-lg border border-purple-500/50 p-0.5 shadow-inner">
+                                <button onclick="changeScoreCounter('ec', -5)" class="w-6 h-6 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md transition-colors text-xs">▼</button>
+                                <input type="number" id="input-ec-score" min="0" max="100" value="90" class="w-9 bg-transparent text-center font-black text-purple-300 text-xs outline-none pointer-events-none" readonly>
+                                <button onclick="changeScoreCounter('ec', 5)" class="w-6 h-6 flex items-center justify-center bg-purple-600/30 hover:bg-purple-600/50 text-purple-300 rounded-md transition-colors text-xs">▲</button>
+                            </div>
+                        </div>
+                        <input type="text" id="input-ec-note" value="استخدام فعال لاستراحة التنفس التكيفية" oninput="updateSkillNote('ec', this.value)" placeholder="ملاحظة ولي الأمر..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-[11px] text-slate-200 focus:border-purple-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 🦄 SMART MNEMONIC MEMORY STORIES GENERATOR -->
+            <!-- ========================================== -->
+            <div class="glass-panel rounded-3xl p-6 border border-pink-500/30 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-pink-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+                
+                <div class="flex items-center gap-3 mb-5 border-b border-slate-800/60 pb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 to-amber-500 text-white flex items-center justify-center text-2xl font-black shadow-lg shadow-pink-500/20 flex-shrink-0">
+                        🦄
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-white">مولد حيل الذاكرة والقصص المخصصة (Mnemonics)</h3>
+                        <p class="text-xs text-slate-400">اصنع قصة خيالية طريفة لربط الأوامر المزعجة بصور ذهنية مضحكة يسهل على الطفل تذكرها وتنفيذها بحماس وبدون عناد.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-700 mb-5 space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-black text-pink-300 mb-2 uppercase tracking-wider">اختر الموقف السلوكي من القائمة (16 خيار متاح):</label>
+                        <div class="flex items-center bg-slate-950 border border-slate-700 rounded-xl overflow-hidden focus-within:border-pink-500 transition-colors relative">
+                            <span class="pl-2 pr-3 text-slate-500">🎯</span>
+                            <select id="mnemonic-problem-select" class="w-full bg-transparent p-3 text-xs text-white outline-none font-bold cursor-pointer appearance-none">
+                                <option value="water_motor">غلق موتور المياه لكي لا يحترق 🚰</option>
+                                <option value="wear_clothes">تغيير ملابس النوم وارتداء الملابس النظيفة 👕</option>
+                                <option value="anger_control">الغضب وكيفية التحكم في ضبط النفس 🌋</option>
+                                <option value="sweets_limit">أضرار تناول الحلويات بكثرة (وقف الإكثار منها) 🍬</option>
+                                <option value="water_night">عدم الإكثار من شرب الماء قبل النوم لتجنب الاستيقاظ 🥛</option>
+                                <option value="bathroom_time">الذهاب والتذكير بالذهاب إلى الحمام في الوقت المناسب 🚽</option>
+                                <option value="stubbornness">العند وعدم سماع كلام الأم نهائياً 📡</option>
+                                <option value="no_hitting">ضرب الأخت والتلفظ بكلمات سيئة وشتائم ✋</option>
+                                <option value="gentle_cat">الرفق بالحيوان وعدم ضرب القطة (سوكي) 🐈</option>
+                                <option value="put_things_away">وضع الأشياء والملابس والحذاء والفوطة في مكانها 🧺</option>
+                                <option value="inappropriate_clothes">الإصرار على ارتداء ملابس غير ملائمة أو حذاء ممزق 👟</option>
+                                <option value="buy_unnecessary">الإصرار والزن على شراء شيء لا نحتاجه أو لا نملك ثمنه 🛒</option>
+                                <option value="nagging_impatience">عدم الصبر والزن والإلحاح المستمر على الطلبات ⏳</option>
+                                <option value="homework_study">التهرب وعدم الرغبة في المذاكرة وعمل الواجب 📚</option>
+                                <option value="daily_routine">التكاسل وعدم الرغبة في إنجاز الروتين اليومي 🌅</option>
+                                <option value="overcoming_frustration">كيف نتغلب على الإحباط والفشل واليأس 😔</option>
+                            </select>
+                            <div class="absolute left-3 pointer-events-none text-slate-400">▼</div>
+                        </div>
+                    </div>
+
+                    <!-- Text box for AI Generation -->
+                    <div class="border-t border-slate-700/50 pt-3">
+                        <label class="block text-[11px] font-black text-amber-300 mb-2 uppercase tracking-wider">أو اكتب مشكلة سلوكية أخرى لتأليف قصة بالذكاء الاصطناعي:</label>
+                        <input type="text" id="custom-mnemonic-input" placeholder="مثال: يرفض غسل أسنانه قبل النوم..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white focus:border-amber-400 outline-none shadow-inner placeholder:text-slate-600">
+                    </div>
+                </div>
+
+                <button onclick="generateCustomMnemonic()" class="w-full bg-gradient-to-r from-pink-600 to-amber-600 hover:from-pink-500 hover:to-amber-500 text-white font-black px-4 py-3.5 rounded-2xl text-sm transition-all shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 transform hover:-translate-y-0.5 border border-pink-400/40">
+                    <span>✨ توليد قصة الخيال والتذكير الآن</span>
+                </button>
+
+                <div id="mnemonic-story-output" class="bg-slate-950 border border-pink-500/30 p-5 rounded-2xl hidden animate-pop shadow-2xl mt-5 relative">
+                    <!-- Dynamic story content injected here via JS -->
+                </div>
+            </div>
+
+
+            <!-- AI Behavioral Advice Generator (Gemini Integration) -->
+            <div class="glass-panel rounded-3xl p-6 border border-teal-500/30 shadow-xl mt-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-400 text-slate-950 flex items-center justify-center text-xl font-black shadow-lg shadow-teal-500/20">
+                        💡
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-white">المستشار السلوكي الذكي (دعم التربية والاندفاعية لـ ADHD)</h3>
+                        <p class="text-xs text-slate-400">اطرح أي سؤال أو مشكلة سلوكية للحصول على خطة علمية جبارة ومنظمة بالنقاط والهايلايت</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 mb-5">
+                    <textarea id="ai-parent-prompt" rows="2" placeholder="مثال: كيف أساعد طفلي وأتعامل مع نوبات الغضب والاندفاعية العالية أثناء المذاكرة؟" class="w-full bg-slate-900/90 border border-slate-700 focus:border-teal-400 rounded-2xl p-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none transition-all resize-none shadow-inner"></textarea>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="askAIBehavioralAdvisor()" id="ai-advisor-btn" class="bg-gradient-to-r from-teal-400 via-cyan-400 to-teal-500 hover:opacity-95 text-slate-950 font-black px-6 py-3 rounded-2xl text-xs transition-all shadow-lg shadow-teal-500/20 flex items-center gap-2">
+                            <span>توليد نصيحة سلوكية مخصصة ✨</span>
+                        </button>
+                        <span class="text-[11px] text-slate-400 font-bold">✨ إجابات منسقة بعناوين بارزة، إيموجيز، وتظليل بصري ممتع</span>
+                    </div>
+                </div>
+
+                <!-- Advice Output Container -->
+                <div id="ai-advice-output" class="hidden bg-slate-950/90 border border-teal-500/40 rounded-3xl p-5 md:p-6 text-slate-100 space-y-4 animate-pop shadow-2xl">
+                    <!-- Dynamic Highlighted Response Injected Here -->
+                </div>
+            </div>
+
+            <!-- Session Log Table -->
+            <div class="glass-panel rounded-3xl p-6 border border-slate-800 overflow-hidden mt-6">
+                <h3 class="text-base font-black text-white mb-4">سجل الجلسات والتحديات المنجزة</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400 font-bold">
+                                <th class="pb-3 p-2">التحدي / الأداة</th>
+                                <th class="pb-3 p-2">المدة / التكرار</th>
+                                <th class="pb-3 p-2">الأداء والتركيز</th>
+                                <th class="pb-3 p-2">النقاط والأوسمة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracker-table-body" class="divide-y divide-slate-800/60 text-slate-300">
+                            <tr>
+                                <td class="py-3 p-2 font-bold text-white">جمباز التفريغ الحركي 🤸‍♂️</td>
+                                <td class="py-3 p-2">4 دقائق (عمر 7-10)</td>
+                                <td class="py-3 p-2"><span class="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">تفريغ ممتازة للطاقة</span></td>
+                                <td class="py-3 p-2 text-amber-300 font-bold">+3 نجوم ⭐</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto w-full mt-8 pt-4 border-t border-slate-800/60 text-center text-xs text-slate-500 flex flex-col md:flex-row justify-between items-center gap-2 mb-4">
+        <div>بطل العقل المنظم © 2026 - مصمم لتعزيز مهارات الوظائف التنفيذية والتركيز لدى أبطال ADHD</div>
+        <div class="flex gap-4 text-slate-400">
+            <span>الذاكرة العاملة</span> • 
+            <span>تثبيط الاندفاع</span> • 
+            <span>مرونة التفكير</span>
+        </div>
+    </footer>
+
+    <!-- New Note / Session Log Interactive Modal -->
+    <div id="new-note-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden animate-pop">
+        <div class="glass-panel border border-teal-500/40 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-black text-white flex items-center gap-2">
+                    <span>📝</span> تسجيل ملاحظة / جلسة جديدة
+                </h3>
+                <button onclick="closeNoteModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">اسم التحدي / النشاط:</label>
+                    <input type="text" id="modal-task-name" placeholder="مثال: جلسة التركيز المكثف والتنفس" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:border-teal-400 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">المدة / التكرار:</label>
+                        <input type="text" id="modal-task-duration" placeholder="مثال: 15 دقيقة" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:border-teal-400 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">النجوم المكتسبة:</label>
+                        <input type="number" id="modal-task-stars" min="0" value="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-amber-300 font-bold focus:border-teal-400 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">مستوى الأداء والتركيز:</label>
+                    <select id="modal-task-performance" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:border-teal-400 outline-none">
+                        <option value="استجابة ممتازة (100%)">استجابة ممتازة (100%) ✨</option>
+                        <option value="دقة عالية (85%)">دقة عالية (85%) 🎯</option>
+                        <option value="تحسن ملحوظ (70%)">تحسن ملحوظ (70%) 📈</option>
+                        <option value="يحتاج إلى دعم إضافي">يحتاج إلى دعم إضافي 💡</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2 border-t border-slate-800">
+                <button onclick="saveNewLogEntry()" class="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-black py-2.5 rounded-xl text-xs transition-all shadow-lg">
+                    حفظ الملاحظة في السجل ✅
+                </button>
+                <button onclick="closeNoteModal()" class="w-1/3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl text-xs transition-all">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global App State
+        let heroStars = 0;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function addStars(count) {
+            heroStars += count;
+            const el = document.getElementById('hero-stars-count');
+            if (el) el.innerText = heroStars;
+            playSound('star');
+        }
+
+        function resetStars() {
+            heroStars = 0;
+            const el = document.getElementById('hero-stars-count');
+            if (el) el.innerText = '0';
+            playSound('pop');
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (btn) {
+                btn.innerHTML = soundEnabled ? '<i data-lucide="volume-2" class="w-5 h-5"></i>' : '<i data-lucide="volume-x" class="w-5 h-5"></i>';
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            }
+        }
+
+        // Sound Synthesizer via Web Audio API
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'star') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.setValueAtTime(150, now + 0.1);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'stroke') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300 + Math.random() * 200, now);
+                    gain.gain.setValueAtTime(0.03, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                }
+            } catch (e) {
+                console.log('Audio Context error:', e);
+            }
+        }
+
+        let activeSoundscape = null;
+        let soundscapeOsc = null;
+        let soundscapeGain = null;
+        let soundscapeInterval = null;
+
+        function toggleSoundscape(type) {
+            const wavesBtn = document.getElementById('sound-btn-waves');
+            const chimeBtn = document.getElementById('sound-btn-chime');
+            const rainBtn = document.getElementById('sound-btn-rain');
+
+            const allBtns = { waves: wavesBtn, chime: chimeBtn, rain: rainBtn };
+
+            Object.keys(allBtns).forEach(k => {
+                const btn = allBtns[k];
+                if (btn) {
+                    btn.classList.remove('border-cyan-400', 'bg-cyan-950/40');
+                    const ind = btn.querySelector('.sound-indicator');
+                    if (ind) ind.innerText = '▶ تشغيل';
+                }
+            });
+
+            if (activeSoundscape === type) {
+                stopSoundscape();
+                activeSoundscape = null;
+                return;
+            }
+
+            stopSoundscape();
+            activeSoundscape = type;
+
+            const activeBtn = allBtns[type];
+            if (activeBtn) {
+                activeBtn.classList.add('border-cyan-400', 'bg-cyan-950/40');
+                const ind = activeBtn.querySelector('.sound-indicator');
+                if (ind) ind.innerText = '⏹ إيقاف';
+            }
+
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                soundscapeGain = audioCtx.createGain();
+                soundscapeGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                soundscapeGain.connect(audioCtx.destination);
+
+                if (type === 'chime') {
+                    soundscapeOsc = audioCtx.createOscillator();
+                    soundscapeOsc.type = 'sine';
+                    soundscapeOsc.frequency.setValueAtTime(432, audioCtx.currentTime);
+                    soundscapeOsc.connect(soundscapeGain);
+                    soundscapeOsc.start();
+                } else {
+                    let bufferSize = audioCtx.sampleRate * 2;
+                    let noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    let output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = Math.random() * 2 - 1;
+                    }
+                    let whiteNoise = audioCtx.createBufferSource();
+                    whiteNoise.buffer = noiseBuffer;
+                    whiteNoise.loop = true;
+
+                    let filter = audioCtx.createBiquadFilter();
+                    filter.type = type === 'waves' ? 'lowpass' : 'bandpass';
+                    filter.frequency.value = type === 'waves' ? 300 : 800;
+
+                    whiteNoise.connect(filter);
+                    filter.connect(soundscapeGain);
+                    whiteNoise.start();
+                    soundscapeOsc = whiteNoise;
+                }
+
+                soundscapeInterval = setInterval(() => {
+                    const bars = document.querySelectorAll('#sound-visualizer-bars div');
+                    bars.forEach(bar => {
+                        const h = Math.floor(Math.random() * 20) + 8;
+                        bar.style.height = `${h}px`;
+                    });
+                }, 200);
+
+            } catch (e) {
+                console.log('Soundscape error:', e);
+            }
+        }
+
+        function stopSoundscape() {
+            if (soundscapeOsc) {
+                try { soundscapeOsc.stop(); } catch(e){}
+                soundscapeOsc = null;
+            }
+            if (soundscapeInterval) {
+                clearInterval(soundscapeInterval);
+                soundscapeInterval = null;
+            }
+        }
+
+        // ==========================================
+        // AGE-ADAPTED KINETIC GYMNASTICS LOGIC
+        // ==========================================
+        const kineticAgeData = {
+            junior: {
+                title: "4 - 6 سنوات (2 دقيقة تفريغ)",
+                timeSeconds: 120,
+                exercises: [
+                    { icon: '🐻', name: 'مشية الدب الثقيلة', desc: 'المشي على اليدين والقدمين بضغط متين على الأرض التفريغ العضلي.' },
+                    { icon: '🐸', name: 'قفز الضفدع الخارق', desc: 'القرفصاء والقفز للأعلى بعالي الصوت والتفريغ (10 تكرارات).' },
+                    { icon: '🦁', name: 'زئير الأسد وتمدد الصدر', desc: 'أخذ نفس عميق مع فتح اليدين على وسعهما وإخراج الهواء بقوة.' }
+                ]
+            },
+            middle: {
+                title: "7 - 10 سنوات (4 دقائق تفريغ)",
+                timeSeconds: 240,
+                exercises: [
+                    { icon: '🧱', name: 'الضغط على الحائط', desc: 'دفّع الحائط بكل قوتك لمدة 15 ثانية (تفريغ المفاصل والعضلات).' },
+                    { icon: '⭐', name: 'قفز النجمة', desc: '20 قفزة متتالية لتنظيم ضربات القلب وتوجيه الطاقة.' },
+                    { icon: '🦩', name: 'توازن الفلامنجو', desc: 'الوقوف على قدم واحدة مع غمض العينين لمدة 20 ثانية لتثبيت التركيز.' }
+                ]
+            },
+            senior: {
+                title: "11 - 14 سنة (6 دقائق تفريغ)",
+                timeSeconds: 360,
+                exercises: [
+                    { icon: '🪵', name: 'تمرين اللوح', desc: 'الثبات في وضعية البلانك لمدة 30-45 ثانية لتفريغ الغضب الشديد.' },
+                    { icon: '🏋️‍♂️', name: 'تمرين القرفصاء العميق', desc: '15 تكرار قرفصاء ببطء مع التركيز على عملية التنفس.' },
+                    { icon: '🧘‍♀️', name: 'إطالة المفاصل', desc: 'إطالة الذراعين والأرجل لامتصاص الشد العصبي الناتج عن الانفعال.' }
+                ]
+            }
+        };
+
+        let currentKineticAge = 'junior';
+        let kineticTimeLeft = 120;
+        let kineticTimerInterval = null;
+        let isKineticRunning = false;
+
+        function selectAgeKinetic(ageGroup) {
+            currentKineticAge = ageGroup;
+            const tabJunior = document.getElementById('age-tab-junior');
+            const tabMiddle = document.getElementById('age-tab-middle');
+            const tabSenior = document.getElementById('age-tab-senior');
+
+            [tabJunior, tabMiddle, tabSenior].forEach(tab => {
+                if (tab) tab.className = "px-3 py-1.5 rounded-xl text-xs font-black transition-all text-slate-400 hover:text-white";
+            });
+
+            if (ageGroup === 'junior' && tabJunior) tabJunior.className = "px-3 py-1.5 rounded-xl text-xs font-black transition-all bg-amber-500 text-slate-950 shadow-md";
+            if (ageGroup === 'middle' && tabMiddle) tabMiddle.className = "px-3 py-1.5 rounded-xl text-xs font-black transition-all bg-amber-500 text-slate-950 shadow-md";
+            if (ageGroup === 'senior' && tabSenior) tabSenior.className = "px-3 py-1.5 rounded-xl text-xs font-black transition-all bg-amber-500 text-slate-950 shadow-md";
+
+            const data = kineticAgeData[ageGroup];
+            kineticTimeLeft = data.timeSeconds;
+            resetKineticTimer();
+            renderKineticExercises(data.exercises);
+            playSound('pop');
+        }
+
+        function renderKineticExercises(exercises) {
+            const container = document.getElementById('kinetic-exercise-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            exercises.forEach(ex => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800 flex flex-col justify-between hover:border-amber-500/40 transition-all';
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-2xl">${ex.icon}</span>
+                        <h4 class="text-xs font-black text-amber-300">${ex.name}</h4>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">${ex.desc}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateKineticDisplay() {
+            const min = Math.floor(kineticTimeLeft / 60);
+            const sec = kineticTimeLeft % 60;
+            const disp = document.getElementById('kinetic-timer-display');
+            if (disp) disp.innerText = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        }
+
+        function startKineticTimer() {
+            const btn = document.getElementById('kinetic-btn-start');
+            const status = document.getElementById('kinetic-status');
+
+            if (isKineticRunning) {
+                clearInterval(kineticTimerInterval);
+                isKineticRunning = false;
+                if (btn) btn.innerText = 'استئناف التمرين 🚀';
+            } else {
+                isKineticRunning = true;
+                if (btn) btn.innerText = 'إيقاف مؤقت ⏸️';
+                if (status) status.innerText = 'تفريغ حركي جاري... استمر يا بطل!';
+
+                kineticTimerInterval = setInterval(() => {
+                    if (kineticTimeLeft > 0) {
+                        kineticTimeLeft--;
+                        updateKineticDisplay();
+                    } else {
+                        clearInterval(kineticTimerInterval);
+                        isKineticRunning = false;
+                        if (btn) btn.innerText = 'ابدأ التمرين الحركي 🚀';
+                        if (status) status.innerText = 'ممتاز! فرّغت طاقتك بنجاح 🎉 (+3 نجوم)';
+                        addStars(3);
+                        kineticTimeLeft = kineticAgeData[currentKineticAge].timeSeconds;
+                        updateKineticDisplay();
+                    }
+                }, 1000);
+            }
+            playSound('pop');
+        }
+
+        function resetKineticTimer() {
+            clearInterval(kineticTimerInterval);
+            isKineticRunning = false;
+            kineticTimeLeft = kineticAgeData[currentKineticAge].timeSeconds;
+            updateKineticDisplay();
+            const btn = document.getElementById('kinetic-btn-start');
+            if (btn) btn.innerText = 'ابدأ التمرين الحركي 🚀';
+        }
+
+        let isDrawing = false;
+        let drawColor = '#f43f5e';
+        let drawCtx = null;
+
+        function initVentingCanvas() {
+            const canvas = document.getElementById('venting-canvas');
+            if (!canvas) return;
+
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 500;
+            canvas.height = rect.height || 250;
+
+            drawCtx = canvas.getContext('2d');
+            drawCtx.lineCap = 'round';
+            drawCtx.lineJoin = 'round';
+
+            const startDraw = (e) => {
+                isDrawing = true;
+                drawCtx.beginPath();
+                const pos = getCanvasPos(canvas, e);
+                drawCtx.moveTo(pos.x, pos.y);
+            };
+
+            const moveDraw = (e) => {
+                if (!isDrawing || !drawCtx) return;
+                const pos = getCanvasPos(canvas, e);
+                const brushSize = document.getElementById('brush-size')?.value || 8;
+
+                drawCtx.strokeStyle = drawColor;
+                drawCtx.lineWidth = brushSize;
+                drawCtx.lineTo(pos.x, pos.y);
+                drawCtx.stroke();
+            };
+
+            const stopDraw = () => {
+                if (isDrawing) {
+                    isDrawing = false;
+                    drawCtx.closePath();
+                }
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            canvas.addEventListener('mouseup', stopDraw);
+
+            canvas.addEventListener('touchstart', (e) => { startDraw(e.touches[0]); e.preventDefault(); });
+            canvas.addEventListener('touchmove', (e) => { moveDraw(e.touches[0]); e.preventDefault(); });
+            canvas.addEventListener('touchend', stopDraw);
+        }
+
+        function getCanvasPos(canvas, evt) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: evt.clientX - rect.left,
+                y: evt.clientY - rect.top
+            };
+        }
+
+        function setDrawColor(color) {
+            drawColor = color;
+            playSound('pop');
+        }
+
+        function clearVentingCanvas() {
+            const canvas = document.getElementById('venting-canvas');
+            if (canvas && drawCtx) {
+                drawCtx.clearRect(0, 0, canvas.width, canvas.height);
+                playSound('pop');
+            }
+        }
+
+        function setActiveRole(role) {
+            const childSec = document.getElementById('section-child');
+            const safetySec = document.getElementById('section-safety');
+            const parentSec = document.getElementById('section-parent');
+            
+            const btnChild = document.getElementById('role-btn-child');
+            const btnSafety = document.getElementById('role-btn-safety');
+            const btnParent = document.getElementById('role-btn-parent');
+
+            childSec.classList.add('hidden');
+            safetySec.classList.add('hidden');
+            parentSec.classList.add('hidden');
+
+            btnChild.className = "role-tab px-3 py-2 rounded-xl text-xs font-black transition-all text-slate-400 hover:text-white";
+            btnSafety.className = "role-tab px-3 py-2 rounded-xl text-xs font-black transition-all text-slate-400 hover:text-white";
+            btnParent.className = "role-tab px-3 py-2 rounded-xl text-xs font-black transition-all text-slate-400 hover:text-white";
+
+            if (role === 'child') {
+                childSec.classList.remove('hidden');
+                btnChild.className = "role-tab px-3 py-2 rounded-xl text-xs font-black transition-all bg-teal-500 text-slate-950 shadow-lg";
+            } else if (role === 'safety') {
+                safetySec.classList.remove('hidden');
+                btnSafety.className = "role-tab px-3 py-2 rounded-xl text-xs font-black transition-all bg-amber-500 text-slate-950 shadow-lg";
+                setTimeout(() => {
+                    initVentingCanvas();
+                    selectAgeKinetic(currentKineticAge);
+                }, 100);
+            } else {
+                parentSec.classList.remove('hidden');
+                btnParent.className = "role-tab px-3 py-2 rounded-xl text-xs font-black transition-all bg-teal-500 text-slate-950 shadow-lg";
+            }
+            playSound('pop');
+        }
+
+        let pomodoroTime = 25 * 60;
+        let pomodoroInterval = null;
+        let isPomodoroRunning = false;
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(pomodoroTime / 60);
+            const seconds = pomodoroTime % 60;
+            const display = document.getElementById('pomodoro-timer-display');
+            if (display) {
+                display.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+        }
+
+        function togglePomodoroTimer() {
+            const btn = document.getElementById('pomodoro-btn-start');
+            const status = document.getElementById('pomodoro-status');
+            if (isPomodoroRunning) {
+                clearInterval(pomodoroInterval);
+                isPomodoroRunning = false;
+                if (btn) btn.innerHTML = '<span>استئناف الجلسة ⏱️</span>';
+                if (status) status.innerText = 'مؤقت متوقف مؤقتاً';
+            } else {
+                isPomodoroRunning = true;
+                if (btn) btn.innerHTML = '<span>إيقاف مؤقت ⏸️</span>';
+                if (status) status.innerText = 'تركيز فائق جاري... 🚀';
+                pomodoroInterval = setInterval(() => {
+                    if (pomodoroTime > 0) {
+                        pomodoroTime--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(pomodoroInterval);
+                        isPomodoroRunning = false;
+                        if (btn) btn.innerHTML = '<span>ابدأ الجلسة ⏱️</span>';
+                        if (status) status.innerText = 'أحسنت! أتممت جلسة التركيز 🎉';
+                        addStars(2);
+                        pomodoroTime = 25 * 60;
+                        updateTimerDisplay();
+                    }
+                }, 1000);
+            }
+            playSound('pop');
+        }
+
+        function resetPomodoroTimer() {
+            clearInterval(pomodoroInterval);
+            isPomodoroRunning = false;
+            pomodoroTime = 25 * 60;
+            updateTimerDisplay();
+            const btn = document.getElementById('pomodoro-btn-start');
+            const status = document.getElementById('pomodoro-status');
+            if (btn) btn.innerHTML = '<span>ابدأ الجلسة ⏱️</span>';
+            if (status) status.innerText = 'جاهز للانطلاق؟';
+            playSound('pop');
+        }
+
+        const stroopColors = [
+            { name: 'أحمر', color: '#f43f5e' },
+            { name: 'أخضر', color: '#10b981' },
+            { name: 'أزرق', color: '#3b82f6' },
+            { name: 'أصفر', color: '#f59e0b' },
+            { name: 'بنفسجي', color: '#a855f7' }
+        ];
+        let currentStroopTargetColor = null;
+
+        function generateStroopChallenge() {
+            const wordIndex = Math.floor(Math.random() * stroopColors.length);
+            let colorIndex = Math.floor(Math.random() * stroopColors.length);
+            if (colorIndex === wordIndex) {
+                colorIndex = (colorIndex + 1) % stroopColors.length;
+            }
+
+            const wordObj = stroopColors[wordIndex];
+            currentStroopTargetColor = stroopColors[colorIndex];
+
+            const wordEl = document.getElementById('stroop-word');
+            if (wordEl) {
+                wordEl.innerText = wordObj.name;
+                wordEl.style.color = currentStroopTargetColor.color;
+            }
+
+            const optionsContainer = document.getElementById('stroop-options');
+            if (optionsContainer) {
+                optionsContainer.innerHTML = '';
+                const shuffled = [...stroopColors].sort(() => Math.random() - 0.5);
+                shuffled.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'py-2 rounded-xl text-xs font-black transition-all bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700';
+                    btn.innerText = opt.name;
+                    btn.onclick = () => checkStroopAnswer(opt.name);
+                    optionsContainer.appendChild(btn);
+                });
+            }
+
+            const feedback = document.getElementById('stroop-feedback');
+            if (feedback) {
+                feedback.innerText = 'اختر لون الحبر بسرعة!';
+                feedback.className = 'text-center text-xs font-bold h-4 text-cyan-300 mb-2';
+            }
+        }
+
+        function checkStroopAnswer(selectedName) {
+            const feedback = document.getElementById('stroop-feedback');
+            if (selectedName === currentStroopTargetColor.name) {
+                if (feedback) {
+                    feedback.innerText = 'إجابة صحيحة! بطل التركيز 🎉';
+                    feedback.className = 'text-center text-xs font-bold h-4 text-emerald-400 mb-2';
+                }
+                addStars(1);
+                setTimeout(generateStroopChallenge, 1200);
+            } else {
+                if (feedback) {
+                    feedback.innerText = 'ركز على لون الحبر وليس الكلمة! ❌';
+                    feedback.className = 'text-center text-xs font-bold h-4 text-rose-400 mb-2';
+                }
+                playSound('wrong');
+            }
+        }
+
+        const memorySymbols = ['🚀', '🚀', '⭐', '⭐', '🧠', '🧠', '🛡️', '🛡️'];
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedCount = 0;
+
+        function initMemoryGame() {
+            const grid = document.getElementById('memory-grid');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+            memoryCards = [...memorySymbols].sort(() => Math.random() - 0.5);
+            flippedCards = [];
+            matchedCount = 0;
+
+            const status = document.getElementById('memory-game-status');
+            if (status) status.innerText = 'ابحث عن الصور المتطابقة 🔍';
+
+            memoryCards.forEach((symbol, index) => {
+                const card = document.createElement('button');
+                card.dataset.index = index;
+                card.dataset.symbol = symbol;
+                card.className = 'h-14 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xl flex items-center justify-center transition-all memory-card-btn';
+                card.innerText = '❓';
+                card.onclick = () => handleMemoryCardClick(index, card);
+                grid.appendChild(card);
+            });
+        }
+
+        function handleMemoryCardClick(index, cardEl) {
+            if (cardEl.classList.contains('matched') || flippedCards.some(c => c.index === index)) return;
+
+            if (flippedCards.length >= 2) {
+                flippedCards.forEach(c => {
+                    c.el.innerText = '❓';
+                    c.el.className = 'h-14 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xl flex items-center justify-center transition-all memory-card-btn';
+                });
+                flippedCards = [];
+            }
+
+            cardEl.innerText = cardEl.dataset.symbol;
+            cardEl.className = 'h-14 bg-purple-600/30 border-2 border-purple-400 rounded-xl text-2xl flex items-center justify-center transition-all memory-card-btn';
+            playSound('pop');
+
+            flippedCards.push({ index, symbol: cardEl.dataset.symbol, el: cardEl });
+
+            if (flippedCards.length === 2) {
+                const [c1, c2] = flippedCards;
+                if (c1.symbol === c2.symbol) {
+                    c1.el.className = 'h-14 bg-emerald-500/20 border-2 border-emerald-400 rounded-xl text-2xl flex items-center justify-center matched pointer-events-none';
+                    c2.el.className = 'h-14 bg-emerald-500/20 border-2 border-emerald-400 rounded-xl text-2xl flex items-center justify-center matched pointer-events-none';
+                    matchedCount += 2;
+                    flippedCards = [];
+                    playSound('star');
+
+                    if (matchedCount === memoryCards.length) {
+                        const status = document.getElementById('memory-game-status');
+                        if (status) status.innerText = 'تهانينا! اكتمل قصر الذاكرة 🏆';
+                        addStars(2);
+                    }
+                }
+            }
+        }
+
+        const reverseWordsList = [
+            { word: 'شمس', hint: 'تشرق في النهار ☀️' },
+            { word: 'قمر', hint: 'يضيء في الليل 🌙' },
+            { word: 'بطل', hint: 'أنت يا شجاع 🦸‍♂️' },
+            { word: 'علم', hint: 'مفتاح المعرفة 📚' },
+            { word: 'تفاح', hint: 'فاكهة صحية 🍎' },
+            { word: 'نجم', hint: 'يلمع في السماء 🌟' }
+        ];
+        let currentReverseIndex = 0;
+        let isWordHidden = false;
+        let userSelectedLetters = [];
+
+        function initReverseSpellingGame() {
+            loadReverseWord();
+        }
+
+        function loadReverseWord() {
+            const item = reverseWordsList[currentReverseIndex];
+            const display = document.getElementById('reverse-word-display');
+            const hint = document.getElementById('reverse-word-hint');
+            const status = document.getElementById('reverse-game-status');
+
+            if (display) {
+                display.innerText = isWordHidden ? '🙈 ???' : item.word;
+            }
+            if (hint) hint.innerText = item.hint;
+            if (status) {
+                status.innerText = 'ابدأ باختيار الحرف الأخير!';
+                status.className = 'text-center text-xs font-bold mb-3 h-5 text-emerald-400';
+            }
+
+            userSelectedLetters = [];
+            renderReverseSlots();
+            renderReverseLetterTiles(item.word);
+        }
+
+        function renderReverseSlots() {
+            const slots = document.getElementById('reverse-answer-slots');
+            if (!slots) return;
+            slots.innerHTML = '';
+            userSelectedLetters.forEach((char, i) => {
+                const tile = document.createElement('button');
+                tile.className = 'w-9 h-9 rounded-xl bg-teal-500 text-slate-950 font-black text-lg shadow-md border border-teal-300 flex items-center justify-center';
+                tile.innerText = char;
+                tile.onclick = () => removeSelectedLetter(i);
+                slots.appendChild(tile);
+            });
+        }
+
+        function renderReverseLetterTiles(word) {
+            const container = document.getElementById('reverse-letter-tiles');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const chars = word.split('');
+            const shuffled = chars.map((c, i) => ({ char: c, origIdx: i })).sort(() => Math.random() - 0.5);
+
+            shuffled.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-base border border-slate-700 transition-all flex items-center justify-center';
+                btn.innerText = item.char;
+                btn.onclick = () => addLetterToReverseAnswer(item.char, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function addLetterToReverseAnswer(char, btnEl) {
+            userSelectedLetters.push(char);
+            btnEl.classList.add('opacity-30', 'pointer-events-none');
+            renderReverseSlots();
+            playSound('pop');
+
+            const item = reverseWordsList[currentReverseIndex];
+            const targetReverseWord = item.word.split('').reverse().join('');
+            const currentAnswer = userSelectedLetters.join('');
+
+            if (currentAnswer.length === item.word.length) {
+                const status = document.getElementById('reverse-game-status');
+                if (currentAnswer === targetReverseWord) {
+                    if (status) {
+                        status.innerText = 'إجابة عكسية ممتازة! ذاكرة خارقة 🧠✨';
+                        status.className = 'text-center text-xs font-bold mb-3 h-5 text-amber-300';
+                    }
+                    addStars(3);
+                } else {
+                    if (status) {
+                        status.innerText = 'حاول مجدداً، اعكس الحروف من الأخير للأول! ❌';
+                        status.className = 'text-center text-xs font-bold mb-3 h-5 text-rose-400';
+                    }
+                    playSound('wrong');
+                }
+            }
+        }
+
+        function removeSelectedLetter(index) {
+            userSelectedLetters.splice(index, 1);
+            renderReverseSlots();
+            const item = reverseWordsList[currentReverseIndex];
+            renderReverseLetterTiles(item.word);
+            playSound('pop');
+        }
+
+        function resetReverseWord() {
+            loadReverseWord();
+            playSound('pop');
+        }
+
+        function nextReverseWord() {
+            currentReverseIndex = (currentReverseIndex + 1) % reverseWordsList.length;
+            loadReverseWord();
+            playSound('pop');
+        }
+
+        function toggleHideWord() {
+            isWordHidden = !isWordHidden;
+            const btn = document.getElementById('reverse-hide-btn');
+            if (btn) btn.innerText = isWordHidden ? '👁️ إظهار الكلمة' : '🙈 إخفاء للذاكرة';
+            loadReverseWord();
+        }
+
+        function speakCurrentWord() {
+            const item = reverseWordsList[currentReverseIndex];
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(item.word);
+                utterance.lang = 'ar-SA';
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ==========================================
+        // PARENT DASHBOARD CONTROLS (Arrows & Mnemonics)
+        // ==========================================
+        let specialistModeEnabled = false;
+
+        function toggleSpecialistEditMode() {
+            specialistModeEnabled = !specialistModeEnabled;
+            const controls = document.querySelectorAll('.specialist-controls');
+            const btn = document.getElementById('edit-scores-btn');
+
+            controls.forEach(c => {
+                if (specialistModeEnabled) c.classList.remove('hidden');
+                else c.classList.add('hidden');
+            });
+
+            if (btn) {
+                btn.innerHTML = specialistModeEnabled ? '<span>🔒 إغلاق وضع التقييم</span>' : '<span>🔒 تفعيل وضع التقييم والتعديل</span>';
+                btn.className = specialistModeEnabled ? 
+                    "bg-rose-600 hover:bg-rose-500 text-white font-black px-4 py-2.5 rounded-2xl text-xs transition-all shadow-lg flex items-center gap-2 border border-rose-400/40" : 
+                    "bg-purple-600 hover:bg-purple-500 text-white font-black px-4 py-2.5 rounded-2xl text-xs transition-all shadow-lg flex items-center gap-2 border border-purple-400/40";
+            }
+            playSound('pop');
+        }
+
+        function changeScoreCounter(skill, amount) {
+            const input = document.getElementById(`input-${skill}-score`);
+            if (input) {
+                let currentVal = parseInt(input.value) || 0;
+                let newVal = currentVal + amount;
+                newVal = Math.max(0, Math.min(100, newVal));
+                
+                input.value = newVal;
+                updateSkillScore(skill, newVal);
+                playSound('pop');
+            }
+        }
+
+        function updateSkillScore(skill, value) {
+            const val = Math.max(0, Math.min(100, parseInt(value) || 0));
+            const scoreText = document.getElementById(`display-${skill}-score`);
+            const scoreBar = document.getElementById(`bar-${skill}-score`);
+
+            if (scoreText) scoreText.innerText = `${val}%`;
+            if (scoreBar) scoreBar.style.width = `${val}%`;
+        }
+
+        function updateSkillNote(skill, note) {
+            const displayNote = document.getElementById(`note-${skill}-display`);
+            if (displayNote) displayNote.innerText = note || 'لا توجد ملاحظة';
+        }
+
+        // --- Mnemonics Engine Data ---
+        const mnemonicsData = {
+            "water_motor": {
+                title: "المشكلة: نسيان غلق موتور المياه بعد امتلاء الخزان 🚰",
+                story: "تخيل أن موتور المياه ليس مجرد آلة، بل هو **'روبوت مائي خارق'** يركض بسرعة البرق ليضخ لنا الماء لنشرب ونستحم. إذا تركناه يركض طويلاً دون راحة بعد أن امتلأ الخزان، ستسخن أسلاكه وتخرج منها **نار حقيقية** ويحترق الروبوت المسكين! لذلك أنت **'حارس الروبوت'**، بمجرد أن يمتلئ الخزان، يجب أن تنطلق كالسهم وتضغط الزر السري لتغلقه وتعطي الروبوت إجازته ليستريح ويشرب عصير التبريد الخاص به."
+            },
+            "wear_clothes": {
+                title: "المشكلة: رفض تغيير ملابس النوم وارتداء الملابس النظيفة 👕",
+                story: "تخيل أن ملابسك النظيفة الجاهزة للنزول ليست قماشاً عادياً، بل هي **'درع البطل الخارق'** المصنوع من طاقة النجوم السريعة! إذا بقيت طوال اليوم بملابس النوم المترهلة، سيظن الأشرار و **وحوش الكسل** أنك ما زلت نائماً وسيهجمون لسرقة طاقتك. لكن، بمجرد أن تخلع ملابس النوم وترتدي درعك الجديد الرائع، يتم تفعيل **طاقة الحماية فوراً** وتصبح سرعتك وتركيزك أقوى بـ 100 مرة ولن يقترب منك أي وحش كسل!"
+            },
+            "anger_control": {
+                title: "المشكلة: سرعة الغضب وفقدان التحكم (الاندفاعية) 🌋",
+                story: "تخيل أن بداخل صدرك **'بركان غاضب صغير'**. عندما تغضب بشدة، يبدأ البركان في الغليان ويستعد لقذف حمم بركانية قد تحرق أشياءك الجميلة وتخيف من يحبك! لكي تتحكم فيه وتضبط نفسك كالأبطال الخارقين، تذكر أن لديك **'زر تجميد سري'** مخفي في أنفك! أغلق فمك، خذ نفساً عميقاً جداً من أنفك (لتشغيل الزر)، وطلعه ببطء شديد من فمك 3 مرات. هذا التنفس سيرسل **'عاصفة ثلجية سحرية'** تحول البركان إلى جبل جليد هادئ وقوي، وتعود أنت الكابتن المتحكم!"
+            },
+            "sweets_limit": {
+                title: "المشكلة: الإكثار من تناول الحلويات وعدم التوقف 🍬",
+                story: "تخيل أن أسنانك الجميلة وبطنك عبارة عن **'قلعة بيضاء قوية جداً'**، والحلويات والسكر الكثير هم **'عصابة من سوس الحفر الصغير'** يحملون فؤوساً حادة. أكل قطعة حلوى واحدة يجعلهم سعداء ونائمين في هدوء، لكن كثرة الحلويات توقظ العصابة كلها فتبدأ في حفر **ثقوب سوداء مؤلمة** لتهدم قلعتك الجميلة! لكي تحمي قلعتك، أوقف الحلويات وتناول الفاكهة لترسل **'حراس الفيتامين الخارقين'** ليطردوا عصابة السوس بعيداً."
+            },
+            "water_night": {
+                title: "المشكلة: شرب ماء كثير قبل النوم والاستيقاظ المستمر 🥛",
+                story: "تخيل أن مثانتك (المكان الذي يجمع الماء في بطنك) هي **'بالونة ماء سحرية'**. إذا شربت أكواباً كثيرة من الماء قبل النوم مباشرة، ستنتفخ البالونة جداً وتصبح ثقيلة كالحجر، وستظل تدق **ناقوس الخطر الأحمر** في عقلك وتوقظك طوال الليل للركض نحو الحمام! هذا التعب سيمنعك من الطيران في أحلام الأبطال الخارقين. اشرب الماء مبكراً وادخل الحمام قبل السرير لتبقى البالونة صغيرة ومرتاحة لتطير في أحلامك براحة."
+            },
+            "bathroom_time": {
+                title: "المشكلة: تأجيل الذهاب للحمام أثناء اللعب 🚽",
+                story: "تخيل أن جسمك هو **'سفينة فضاء متطورة جداً'**. عندما تشعر بضغط صغير ومفاجئ في بطنك، فهذا ليس شيئاً عادياً للتجاهل! إنه **إنذار طوارئ يضيء باللون الأحمر** داخل كابينة القيادة يخبرك: 'أيها الكابتن! خزان الفضلات ممتلئ ويجب تفريغه فوراً وإلا ستتعطل السفينة ونخسر المهمة!' اترك اللعب فوراً وانطلق كصاروخ نفاث نحو الحمام لتفريغ الخزان بسلام، ثم عد للعبك وأنت فخور بإنقاذ سفينتك."
+            },
+            "stubbornness": {
+                title: "المشكلة: العند وعدم سماع كلام الأم نهائياً 📡",
+                story: "تخيل أن أذنيك ليستا أذنين عاديتين، بل هما **'راداران فضائيان متطوران'** يلتقطان 'شفرات النصر' من القيادة العليا (ماما). عندما تعاند وترفض الاستماع، ينقطع الاتصال السري وتصبح مثل **الروبوت التائه** الذي يقع في فخاخ الأشرار ويخسر نقاطه بسهولة! بمجرد أن تفتح رادارك وتستمع لكلام القيادة (ماما) وتقول 'حاضر'، تستلم شفرة الفوز فوراً وتحصل على درع الحماية والمكافآت السرية."
+            },
+            "no_hitting": {
+                title: "المشكلة: ضرب الأخت أو التلفظ بشتائم وكلمات سيئة ✋",
+                story: "تخيل أن الكلمات السيئة والضربات هي **'كرات طين سوداء ولزجة جداً وذات رائحة كريهة'**. عندما تشتم أو تضرب أختك، فأنت تمسك هذا الطين وترميه عليها، ولكن **أول من تتسخ يداه وفمه هو أنت!** وهذا المنظر يفقدك فوراً بدلة البطل الخارق الجميلة. البطل الحقيقي يملك **'أيدي السلام'** وكلماته مثل **'أشعة الليزر الذهبية'** التي تحل المشاكل وتجعل الجميع يحترمه ويحبه بدون أن يلمس أحداً بسوء أو يتسخ بالطين."
+            },
+            "gentle_cat": {
+                title: "المشكلة: ضرب القطة (سوكي) أو إزعاجها 🐈",
+                story: "تخيل أن القطة 'سوكي' ليست قطة عادية على الإطلاق، بل هي **'نمر سحري صغير متنكر'** جاء ليحرس بيتك ويجلب لك الحظ. إذا ضربتها أو أزعجتها، سيختفي سحرها وتحزن جداً وتهرب منك. لكن، إذا مسحت على رأسها بلطف شديد كأنك تلمس سحابة ناعمة، ستشغل **'محرك الخرخرة السحري'** بداخلها (صوت الموتور الصغير الذي تصدره). هذا المحرك يرسل لك ذبذبات خفية تمنحك السعادة والهدوء وتجعلك **صديق الحيوانات الخارق** الذي تحبه كل كائنات الأرض!"
+            },
+            "put_things_away": {
+                title: "المشكلة: ترك الفوطة والملابس والأحذية مبعثرة وعدم وضعها في مكانها 🧺",
+                story: "تخيل أن أغراضك (الحذاء، الفوطة، الملابس) هي **'كائنات فضائية لطيفة'** تعمل ببطارية. عندما ترميها على الأرض أو تتركها مبعثرة، تنفد بطاريتها وتشعر بالبرد وتبدأ بالبكاء بصوت لا يسمعه إلا الأبطال الخارقين! مكانها المخصص (الدولاب، الرف، الشماعة) هو **'محطة الشحن الدافئة'** الخاصة بها. كلما أعدت غرضاً لمحطته، تسمع صوت 'بيييب! اكتمل الشحن شكراً لك أيها البطل!' وتحصل على طاقة خفية إضافية."
+            },
+            "inappropriate_clothes": {
+                title: "المشكلة: الإصرار على ارتداء ملابس غير مناسبة للمكان أو حذاء ممزق 👟",
+                story: "تخيل أن الملابس غير الملائمة أو الحذاء الممزق هي **'دروع منتهية الصلاحية'**. إذا ارتديتها في مهمتك اليوم، فإن 'فيروسات البرد' أو 'أشواك الطريق' ستجد الثقوب وتدخل منها لتسرق طاقتك وتجعلك تخسر! بينما الملابس النظيفة والملائمة للمكان هي **'دروع طاقة نانوية حديثة'** تتكيف مع الجو وتحميك 100%. البطل الذكي يختار دائماً الدرع السليم ليفوز بالمهمة دون أن يتأذى."
+            },
+            "buy_unnecessary": {
+                title: "المشكلة: الإصرار والزن على شراء أشياء غير ضرورية أو غالية جداً 🛒",
+                story: "تخيل أن أموالنا هي **'وقود ماسي نادر'** نجمعه لنطير بمركبتنا الفضائية نحو 'كوكب المفاجآت الكبرى' (أهدافنا الكبيرة المهمة). عندما تصر على شراء شيء صغير لا تحتاجه الآن، فأنت تفتح خزان الوقود وترمي الماسة في الفضاء! وإذا نفد الوقود، ستتعطل مركبتنا في منتصف الطريق ولن نصل للهدف الكبير. البطل الخارق يعرف متى يغلق خزان الوقود ويقول: 'لا، سأحتفظ بوقودي للشيء الأهم والأكبر!'."
+            },
+            "nagging_impatience": {
+                title: "المشكلة: عدم الصبر، الإلحاح والزن المستمر على طلب الشيء ⏳",
+                story: "تخيل أن كلمات 'أنا عايز ده دلوقتي!' المتكررة باستمرار (الزن) تتحول إلى **'سرب من الذباب الإلكتروني المزعج'**. كلما زنيت أكثر، زاد عدد الذباب حول رأس ماما فيصيبها بالتشويش وتتعطل ماكينة تلبية الطلبات! لكن الصبر والانتظار بهدوء يطلق **'فراشات سحرية مضيئة'** تحمل طلبك بهدوء إلى محطة التنفيذ. البطل الخارق يزرع 'بذرة الصبر' في عقله ويسقيها بالهدوء ليحصد المفاجأة الكبرى عندما تنمو."
+            },
+            "homework_study": {
+                title: "المشكلة: التهرب وعدم الرغبة في المذاكرة وعمل الواجب المدرسي 📚",
+                story: "تخيل أن الواجب المدرسي ليس ورقاً مملاً، بل هو **'خريطة كنز سرية'**! الحروف والأرقام هي شفرات سحرية إذا قمت بحلها ستفتح لك أبواب 'قلعة العباقرة'. 'وحوش الكسل المخفية' تريدك أن تترك الخريطة لكي يسرقوا الكنز لأنفسهم! بمجرد أن تمسك قلمك الخارق (سيفك السري) وتبدأ بكتابة أول كلمة، فإنك تطلق شعاع ليزر يطرد وحوش الكسل بعيداً وتجمع نقاط الذكاء التي تجعلك أقوى بطل في المدرسة!"
+            },
+            "daily_routine": {
+                title: "المشكلة: التكاسل عن إنجاز الروتين اليومي (غسيل، ترتيب، مهام) 🌅",
+                story: "تخيل أن مهامك اليومية هي **'بطاريات طاقة ملونة'** موزعة في المنزل. غسل وجهك يعطيك البطارية الزرقاء، ترتيب سريرك يعطيك البطارية الخضراء، وتغيير ملابسك يعطيك البطارية الحمراء. إذا لم تجمع هذه البطاريات في الصباح، سيمشي البطل الخارق (أنت) طوال اليوم ببطارية شبه فارغة وحركة بطيئة جداً مثل السلحفاة الآلية المعطلة! اجمع بطاريات الروتين بسرعة لتشحن محركك للـ 100% وتنطلق كالصاروخ طوال اليوم."
+            },
+            "overcoming_frustration": {
+                title: "المشكلة: الشعور بالإحباط واليأس بسرعة عند الفشل في مهمة 😔",
+                story: "تخيل أن الإحباط هو **'سحابة رمادية ثقيلة ومبللة'** تقف فوق رأسك وتجعلك تشعر أنك لن تنجح أبداً. كل الأبطال الخارقين يقعون في التدريب، لكنهم يمتلكون أداة سرية اسمها **'مروحة المحاولة المتكررة'**. عندما تغضب وتفشل ثم تأخذ نفساً وتقول 'سأحاول مرة أخرى بطريقة مختلفة'، فإنك تشغل هذه المروحة العملاقة التي تنفخ السحابة الرمادية وتطردها بعيداً، وتسمح لـ **'شمس العزيمة الذهبية'** بالشروق لتمنحك قوة إضافية وتنجح في المرة التالية!"
+            }
+        };
+
+        function generateCustomMnemonic() {
+            const selectEl = document.getElementById('mnemonic-problem-select');
+            const customInputEl = document.getElementById('custom-mnemonic-input');
+            const outputEl = document.getElementById('mnemonic-story-output');
+            
+            if (!selectEl || !outputEl) return;
+
+            // إذا قام ولي الأمر بكتابة مشكلة مخصصة في الخانة
+            if (customInputEl && customInputEl.value.trim() !== "") {
+                const problem = customInputEl.value.trim();
+                const aiPromptBox = document.getElementById('ai-parent-prompt');
+                
+                if(aiPromptBox) {
+                    aiPromptBox.value = "ألّف قصة خيالية مضحكة ومحفزة (Mnemonic) لطفل يعاني من الاندفاعية (ADHD) لمعالجة هذا الموقف السلوكي: " + problem;
+                    
+                    outputEl.classList.remove('hidden');
+                    outputEl.innerHTML = `
+                        <div class="bg-teal-500/10 border border-teal-500/30 p-5 rounded-2xl text-center">
+                            <span class="text-4xl mb-3 block animate-bounce">🤖✨</span>
+                            <p class="text-teal-300 font-black text-sm mb-2">طلب مخصص جديد!</p>
+                            <p class="text-slate-300 text-xs">تم تحويل مشكلتك للمستشار السلوكي الذكي بالأسفل... جاري تأليف قصة عبقرية مخصصة لطفلك الآن!</p>
+                        </div>
+                    `;
+                    playSound('pop');
+                    
+                    setTimeout(() => {
+                        document.getElementById('ai-advisor-btn').click();
+                        document.getElementById('ai-advice-output').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 500);
+                    
+                    customInputEl.value = "";
+                }
+                return;
+            }
+
+            // إذا اختار من القائمة المنسدلة الجاهزة (الـ 16 موقف)
+            const selectedKey = selectEl.value;
+            const data = mnemonicsData[selectedKey];
+
+            if (data) {
+                outputEl.classList.remove('hidden');
+                outputEl.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[11px] font-black text-amber-400 uppercase tracking-wider bg-amber-500/10 px-2 py-1 rounded-md border border-amber-500/20">الفكرة والهدف</span>
+                        <span class="text-xl drop-shadow-md">🎯</span>
+                    </div>
+                    <h4 class="text-sm md:text-base font-black text-white mb-4 leading-snug border-b border-slate-700/50 pb-3">${data.title}</h4>
+                    
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-black text-pink-400 uppercase tracking-wider">القصة (احكيها لطفلك بأسلوب حماسي ومسرحي)</span>
+                        <span class="text-xl">✨</span>
+                    </div>
+                    <p class="text-xs md:text-sm text-slate-200 leading-relaxed font-bold bg-gradient-to-r from-pink-500/10 to-transparent border-r-4 border-pink-500 p-4 rounded-xl shadow-inner mt-2">
+                        ${data.story}
+                    </p>
+                    <div class="mt-4 text-[10px] text-slate-400 flex items-center gap-1.5">
+                        <span class="text-lg">💡</span>
+                        <span>تلميح: تخيل أنك تمثل المشهد أمامه بحركات يديك وصوتك ليزيد تركيزه!</span>
+                    </div>
+                `;
+                outputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                playSound('star');
+            }
+        }
+
+        function addNewLogEntry() {
+            const modal = document.getElementById('new-note-modal');
+            if (modal) modal.classList.remove('hidden');
+            playSound('pop');
+        }
+
+        function closeNoteModal() {
+            const modal = document.getElementById('new-note-modal');
+            if (modal) modal.classList.add('hidden');
+            playSound('pop');
+        }
+
+        function saveNewLogEntry() {
+            const name = document.getElementById('modal-task-name')?.value || 'جلسة تدريبية جديدة';
+            const duration = document.getElementById('modal-task-duration')?.value || '10 دقائق';
+            const stars = document.getElementById('modal-task-stars')?.value || '2';
+            const performance = document.getElementById('modal-task-performance')?.value || 'استجابة ممتازة (100%)';
+
+            const tbody = document.getElementById('tracker-table-body');
+            if (tbody) {
+                const tr = document.createElement('tr');
+                tr.className = 'animate-pop';
+                tr.innerHTML = `
+                    <td class="py-3 p-2 font-bold text-white">${name}</td>
+                    <td class="py-3 p-2">${duration}</td>
+                    <td class="py-3 p-2"><span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">${performance}</span></td>
+                    <td class="py-3 p-2 text-amber-300 font-bold">+${stars} نجوم ⭐</td>
+                `;
+                tbody.prepend(tr);
+            }
+
+            addStars(parseInt(stars) || 0);
+            closeNoteModal();
+        }
+
+        async function askAIBehavioralAdvisor() {
+            const promptInput = document.getElementById('ai-parent-prompt');
+            const outputBox = document.getElementById('ai-advice-output');
+            const btn = document.getElementById('ai-advisor-btn');
+
+            if (!promptInput.value.trim()) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>جاري تحليل الحالة وتوليد الخطوات... ⏳</span>';
+            outputBox.classList.remove('hidden');
+            outputBox.innerHTML = `
+                <div class="flex items-center gap-3 text-teal-400 font-black text-sm py-4 justify-center">
+                    <div class="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin"></div>
+                    <span>جاري صياغة الاستراتيجية التربوية المخصصة بأسلوب بصري جذاب ومظلل...</span>
+                </div>
+            `;
+
+            const userQuery = promptInput.value;
+            const systemPrompt = `أنت أخصائي علاج نفسي وسلوكي خبير في اضطراب فرط الحركة وتشتت الانتباه (ADHD) والتغلب على الاندفاعية وإدارة الغضب.
+اجعل إجابتك ممتازة، جذابة، مرتبة بالأرقام والعناوين البارزة والإيموجيز.
+اتبع هذا الهيكل الدقيق في إجابتك:
+1. عنوان رئيسي مشجع وملفت للأنظار ومناسب للسؤال مع إيموجي مميز.
+2. مقدمة قصيرة ودافئة من سطرين تركز على فهم طفل ADHD أو حالة الغضب والاندفاعية.
+3. نقاط الاستراتيجية الرئيسية مبرزة ومقسّمة إلى خطوات رقمية (1، 2، 3...). اجعل كل خطوة تحتوي على عنوان فرعي بارز بين **عنوان** يليها شرح خطوة عملية.
+4. استخدم إيموجيز معبرة ولطيفة في بداية كل نقطة.
+5. اختم بخلاصة نصيحة ذهبية ملهمة لولي الأمر تحت عنوان **الخلاصة الذهبية ✨**.`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أتمكن من توليد الإجابة الآن، يرجى المحاولة لاحقاً.";
+
+                outputBox.innerHTML = renderFormattedAdvice(replyText, userQuery);
+                playSound('star');
+            } catch (err) {
+                outputBox.innerHTML = `
+                    <div class="bg-rose-500/10 border border-rose-500/30 p-4 rounded-2xl text-rose-300 text-xs font-bold text-center">
+                        ❌ حدث خطأ أثناء الاتصال بالمستشار السلوكي الذكي. يرجى التأكد من الاتصال وإعادة المحاولة.
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>توليد نصيحة سلوكية مخصصة ✨</span>';
+            }
+        }
+
+        function renderFormattedAdvice(rawText, userQuestion) {
+            const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            let formattedHtml = '';
+
+            formattedHtml += `
+                <div class="bg-gradient-to-r from-teal-900/60 via-slate-900 to-cyan-950/60 p-4 rounded-2xl border border-teal-500/30 mb-4 flex items-center justify-between shadow-lg">
+                    <div>
+                        <div class="text-[10px] font-bold text-teal-300 uppercase tracking-wider mb-0.5">استشارة سلوكية خاصة بـ:</div>
+                        <div class="text-xs md:text-sm font-black text-white">" ${userQuestion} "</div>
+                    </div>
+                    <span class="text-3xl">🛡️</span>
+                </div>
+            `;
+
+            let stepCount = 0;
+
+            lines.forEach((line) => {
+                if (line.startsWith('#') || line.includes('الاستراتيجية') || line.includes('دليل') || line.startsWith('🎯') || line.startsWith('🚀') || line.startsWith('💡') || line.startsWith('🛡️')) {
+                    const cleanTitle = line.replace(/^[#\s*]+/, '');
+                    formattedHtml += `
+                        <div class="bg-gradient-to-r from-teal-500/20 via-cyan-500/20 to-transparent p-3.5 rounded-2xl border-r-4 border-teal-400 mb-3 my-2 shadow-md">
+                            <h4 class="text-sm md:text-base font-black text-teal-200 flex items-center gap-2">
+                                <span>${cleanTitle}</span>
+                            </h4>
+                        </div>
+                    `;
+                } 
+                else if (/^(\d+[\.\)-]|[*•-])/.test(line)) {
+                    stepCount++;
+                    const cleanLine = line.replace(/^(\d+[\.\)-]|[*•-])\s*/, '');
+                    const highlightedLine = cleanLine.replace(/\*\*(.*?)\*\*/g, '<span class="bg-amber-500/25 text-amber-300 px-2 py-0.5 rounded-lg border border-amber-500/40 font-black shadow-sm">$1</span>');
+
+                    formattedHtml += `
+                        <div class="bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-teal-500/40 p-4 rounded-2xl transition-all shadow-md mb-2.5 flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-teal-400 to-cyan-400 text-slate-950 font-black text-xs flex items-center justify-center flex-shrink-0 shadow-md">
+                                ${stepCount}
+                            </div>
+                            <div class="text-xs md:text-sm text-slate-200 leading-relaxed font-medium">
+                                ${highlightedLine}
+                            </div>
+                        </div>
+                    `;
+                } 
+                else if (line.includes('الخلاصة') || line.includes('ختاماً') || line.includes('نصيحة ذهبية')) {
+                    const cleanLine = line.replace(/\*\*(.*?)\*\*/g, '<span class="text-amber-300 font-black">$1</span>');
+                    formattedHtml += `
+                        <div class="bg-gradient-to-r from-amber-500/20 via-slate-900 to-amber-500/10 p-4 rounded-2xl border border-amber-500/40 text-amber-200 text-xs md:text-sm font-bold mt-4 shadow-xl flex items-center gap-3">
+                            <span class="text-3xl">🌟</span>
+                            <div>${cleanLine}</div>
+                        </div>
+                    `;
+                } 
+                else {
+                    const highlightedLine = line.replace(/\*\*(.*?)\*\*/g, '<span class="bg-cyan-500/20 text-cyan-300 px-1.5 py-0.5 rounded-md font-extrabold border border-cyan-500/30">$1</span>');
+                    formattedHtml += `
+                        <p class="text-xs md:text-sm text-slate-300 leading-relaxed px-1 my-1.5">
+                            ${highlightedLine}
+                        </p>
+                    `;
+                }
+            });
+
+            return formattedHtml;
+        }
+
+        // Exposing global functions
+        window.addStars = addStars;
+        window.resetStars = resetStars;
+        window.toggleAudio = toggleAudio;
+        window.setActiveRole = setActiveRole;
+        window.togglePomodoroTimer = togglePomodoroTimer;
+        window.resetPomodoroTimer = resetPomodoroTimer;
+        window.generateStroopChallenge = generateStroopChallenge;
+        window.checkStroopAnswer = checkStroopAnswer;
+        window.initMemoryGame = initMemoryGame;
+        window.handleMemoryCardClick = handleMemoryCardClick;
+        window.speakCurrentWord = speakCurrentWord;
+        window.toggleHideWord = toggleHideWord;
+        window.resetReverseWord = resetReverseWord;
+        window.nextReverseWord = nextReverseWord;
+        window.setDrawColor = setDrawColor;
+        window.clearVentingCanvas = clearVentingCanvas;
+        window.toggleSoundscape = toggleSoundscape;
+        window.toggleSpecialistEditMode = toggleSpecialistEditMode;
+        window.changeScoreCounter = changeScoreCounter;
+        window.addNewLogEntry = addNewLogEntry;
+        window.updateSkillScore = updateSkillScore;
+        window.updateSkillNote = updateSkillNote;
+        window.askAIBehavioralAdvisor = askAIBehavioralAdvisor;
+        window.closeNoteModal = closeNoteModal;
+        window.saveNewLogEntry = saveNewLogEntry;
+        window.selectAgeKinetic = selectAgeKinetic;
+        window.startKineticTimer = startKineticTimer;
+        window.resetKineticTimer = resetKineticTimer;
+        window.generateCustomMnemonic = generateCustomMnemonic;
+
+        function initApp() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+            if (typeof generateStroopChallenge === 'function') generateStroopChallenge();
+            if (typeof initMemoryGame === 'function') initMemoryGame();
+            if (typeof initReverseSpellingGame === 'function') initReverseSpellingGame();
+            if (typeof updateTimerDisplay === 'function') updateTimerDisplay();
+            selectAgeKinetic('junior');
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
